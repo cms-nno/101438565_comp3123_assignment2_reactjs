@@ -48,5 +48,3 @@ Users can only access their own employees. A Postman collection is in `backend/p
 ├── backend/     Express API: routes, controllers, models, middleware, validators, config, utils, uploads, logs
 └── frontend/    React app: src/api, context, hooks, components, pages
 ```
-
-`EXPLANATION.md` describes how authentication, protected routes, ownership, search, upload, CORS and Docker work.
