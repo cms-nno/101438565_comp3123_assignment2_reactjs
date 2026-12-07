@@ -50,7 +50,3 @@ Users can only access their own employees. A Postman collection is in `backend/p
 ```
 
 `EXPLANATION.md` describes how authentication, protected routes, ownership, search, upload, CORS and Docker work.
-
-## AI usage
-
-Generative AI (Claude, Anthropic) helped with this assignment, as the course allows. See the AI Usage Declaration on D2L.
