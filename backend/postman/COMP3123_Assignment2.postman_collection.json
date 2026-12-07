@@ -119,7 +119,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"YOUR_EXISTING_EMAIL\",\n  \"password\": \"YOUR_EXISTING_PASSWORD\"\n}",
+              "raw": "{\n  \"email\": \"student01@example.com\",\n  \"password\": \"ChangeMe123!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -146,57 +146,6 @@
     {
       "name": "Employees",
       "item": [
-        {
-          "name": "Get All Employees",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/emp/employees",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "emp",
-                "employees"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Search Employees (department / position)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/emp/employees/search?department=IT&position=developer",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "emp",
-                "employees",
-                "search"
-              ],
-              "query": [
-                {
-                  "key": "department",
-                  "value": "IT"
-                },
-                {
-                  "key": "position",
-                  "value": "developer"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
         {
           "name": "Create Employee",
           "request": {
@@ -226,6 +175,72 @@
                 "v1",
                 "emp",
                 "employees"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Save the new employee's ID so the requests below can use {{eid}}",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set(\"eid\", pm.response.json()._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get All Employees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Employees (department / position)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees/search?department=IT",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "department",
+                  "value": "IT"
+                },
+                {
+                  "key": "position",
+                  "value": "developer",
+                  "disabled": true
+                }
               ]
             }
           },
@@ -288,32 +303,6 @@
           "response": []
         },
         {
-          "name": "Delete Employee",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/emp/employees?eid={{eid}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "emp",
-                "employees"
-              ],
-              "query": [
-                {
-                  "key": "eid",
-                  "value": "{{eid}}"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
           "name": "Upload Profile Picture",
           "request": {
             "method": "POST",
@@ -363,6 +352,32 @@
                 "employees",
                 "{{eid}}",
                 "picture"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Employee",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/emp/employees?eid={{eid}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "emp",
+                "employees"
+              ],
+              "query": [
+                {
+                  "key": "eid",
+                  "value": "{{eid}}"
+                }
               ]
             }
           },
