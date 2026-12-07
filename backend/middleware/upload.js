@@ -39,10 +39,10 @@ const fileFilter = (req, file, cb) => {
 const upload = multer({
   storage,
   fileFilter,
+  // upload.single() below already accepts only one file, in one field.
   limits: {
     fileSize: MAX_FILE_SIZE,
-    files: 1,
-    fields: 0,
+    fields: 10,
   },
 });
 
@@ -75,11 +75,15 @@ const uploadProfilePicture = (req, res, next) => {
         status: 400,
       });
 
+      const messages = {
+        LIMIT_UNEXPECTED_FILE: "Send exactly one image, in the 'profile_picture' field",
+        LIMIT_FILE_COUNT: "Send only one image",
+        LIMIT_FIELD_COUNT: "Too many form fields in the upload",
+        LIMIT_PART_COUNT: "Too many parts in the upload",
+      };
+
       return res.status(400).json({
-        message:
-          error.code === "LIMIT_UNEXPECTED_FILE"
-            ? "Send exactly one image in the 'profile_picture' field"
-            : "Invalid upload request",
+        message: messages[error.code] || "Invalid upload request",
       });
     }
 
