@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Secrets - only the .env.example files are committed
+.env
+.env.*
+!.env.example
+
+# Build output
+frontend/dist/
+
+# Runtime data
+backend/logs/*
+!backend/logs/.gitkeep
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+npm-debug.log*
