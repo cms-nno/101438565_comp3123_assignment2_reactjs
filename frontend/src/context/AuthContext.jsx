@@ -98,18 +98,23 @@ export const AuthProvider = ({ children }) => {
     return () => clearTimeout(timer);
   }, [session.token, logout]);
 
-  // Keep several open tabs in sync (logging out in one logs out all).
+  // Keep several open tabs in sync. If the token is removed outside this
+  // tab (logout in another tab, or deleted in DevTools), log out here too
+  // and explain why on the login page.
   useEffect(() => {
     const onStorage = (event) => {
-      if (event.key === TOKEN_STORAGE_KEY) {
+      if (event.key !== TOKEN_STORAGE_KEY) return;
+
+      if (!event.newValue) {
+        logout("Your session has ended. Please log in again.");
+      } else {
         setSession(loadSession());
-        if (!event.newValue) queryClient.clear();
       }
     };
 
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [queryClient]);
+  }, [logout]);
 
   const value = useMemo(
     () => ({
