@@ -247,7 +247,7 @@ const updateEmployee = async (req, res) => {
         $set: updates,
       },
       {
-        new: true,
+        returnDocument: "after", // return the updated document
         runValidators: true,
       }
     );
