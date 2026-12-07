@@ -1,0 +1,68 @@
+# COMP3123 Assignment 2 - full stack MERN app
+# Start everything:   docker compose up --build
+# Stop:               docker compose down        (add -v to also delete the data)
+
+services:
+  # ---------- MongoDB ----------
+  mongo:
+    image: mongo:7
+    container_name: comp3123_mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    # Only needed to inspect the data with MongoDB Compass from your PC
+    # (mongodb://localhost:27018). Port 27018 avoids clashing with a local MongoDB.
+    ports:
+      - "127.0.0.1:27018:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # ---------- Backend: Express API ----------
+  backend:
+    build: ./backend
+    container_name: comp3123_backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      # "mongo" is the service name above. Docker Compose puts all services on
+      # one private network where each service name works as a host name.
+      MONGODB_URI: mongodb://mongo:27017/comp3123_assignment2
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the .env file next to docker-compose.yml}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      # The browser loads the React app from http://localhost:3001,
+      # so that is the origin the API must allow.
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3001,http://localhost:5173}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-100}
+      LOG_LEVEL: info
+    volumes:
+      - uploads_data:/app/uploads   # profile pictures survive container rebuilds
+      - ./backend/logs:/app/logs    # log files appear in backend/logs on your PC
+    ports:
+      - "3000:3000"
+
+  # ---------- Frontend: React app served by nginx ----------
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # The React code runs in the BROWSER, which reaches the API through the
+        # port published on your PC, so this is localhost:3000 and not backend:3000.
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    container_name: comp3123_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3001:80"
+
+volumes:
+  mongo_data:
+  uploads_data:
